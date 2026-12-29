@@ -1,0 +1,5 @@
+# 複製為 worker/.dev.vars 後填入自己的值；真正的 .dev.vars 切勿提交到 Git。
+JWT_SECRET="replace-with-a-long-random-secret"
+RESEND_API_KEY="replace-with-your-resend-api-key"
+ADMIN_EMAILS="admin1@example.com,admin2@example.com"
+RESEND_FROM="no-reply@pcmstimetable.com"

@@ -1,0 +1,4 @@
+/* 訪客班級面板沿用 user-class 的深色玻璃與圓角設計。 */
+.guest-class-overlay .user-class-sheet {
+    max-width: 500px;
+}

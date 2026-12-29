@@ -1,0 +1,836 @@
+/* ============================================================
+   管理員後台 —— 全局月曆事件（考試 / 假期 / 活動）
+
+   只使用 App 現有設計 token（--lg-* / --text-* / --ios-*）與圓角、陰影語言，
+   唔引入任何第三方 UI 庫。
+   ============================================================ */
+
+.admin-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10030;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.58);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.admin-overlay.active {
+    display: flex;
+    animation: adminFadeIn 0.22s ease;
+}
+
+.admin-panel {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: min(860px, calc(100dvh - 40px));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(24, 27, 36, 0.94);
+    color: var(--text-main);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(34px) saturate(160%);
+    backdrop-filter: blur(34px) saturate(160%);
+    animation: adminPanelIn 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme="light"] .admin-panel {
+    background: rgba(250, 250, 252, 0.94);
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.2);
+}
+
+.admin-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 16px;
+    border-bottom: 0.5px solid var(--lg-line);
+    background: var(--lg-nav-bg);
+}
+
+.admin-title {
+    font-size: 15px;
+    font-weight: 850;
+    color: var(--text-main);
+}
+
+.admin-scroll {
+    overflow-y: auto;
+    padding: 18px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.admin-alert {
+    display: none;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.admin-alert.is-on {
+    display: block;
+}
+
+.admin-alert.is-error {
+    background: rgba(255, 69, 58, 0.14);
+    color: var(--ios-red);
+}
+
+.admin-alert.is-ok {
+    background: rgba(48, 209, 88, 0.14);
+    color: var(--ios-green);
+}
+
+.admin-form {
+    padding: 16px;
+    border-radius: 20px;
+    border: 1px solid var(--lg-card-border);
+    background: var(--lg-card-bg);
+}
+
+.admin-form-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.admin-form-title {
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.admin-edit-cancel {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    border-radius: 11px;
+    background: rgba(128, 128, 128, 0.1);
+    color: var(--text-muted);
+    font-family: var(--font-family);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.admin-edit-cancel[hidden] {
+    display: none;
+}
+
+.admin-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.admin-field {
+    display: block;
+    margin-bottom: 13px;
+}
+
+.admin-field__label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.admin-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid rgba(128, 128, 128, 0.18);
+    background: rgba(128, 128, 128, 0.08);
+    color: var(--text-main);
+    font-family: var(--font-family);
+    font-size: 15px;
+    font-weight: 650;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.admin-input:focus {
+    border-color: var(--ios-blue);
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.15);
+}
+
+select.admin-input {
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+        linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 34px;
+}
+
+:root[data-theme="light"] .admin-input option {
+    color: #111;
+}
+
+.admin-submit {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 4px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #4f7cff, #735cff);
+    color: #fff;
+    font-family: var(--font-family);
+    font-size: 15px;
+    font-weight: 850;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(79, 124, 255, 0.3);
+}
+
+.admin-submit:active {
+    transform: scale(0.98);
+}
+
+.admin-submit:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.admin-section__title {
+    margin: 20px 4px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.admin-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid var(--lg-card-border);
+    background: var(--lg-card-bg);
+}
+
+.admin-item.is-editing {
+    border-color: rgba(10, 132, 255, 0.48);
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.12);
+}
+
+.admin-item__badge {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+}
+
+.admin-item__badge.exam {
+    background: rgba(255, 59, 48, 0.14);
+    color: var(--ios-red);
+}
+
+.admin-item__badge.holiday {
+    background: rgba(48, 209, 88, 0.14);
+    color: var(--ios-green);
+}
+
+.admin-item__badge.event {
+    background: rgba(10, 132, 255, 0.14);
+    color: var(--ios-blue);
+}
+
+.admin-item__main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.admin-item__title {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-main);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-item__meta {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-item__actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-edit,
+.admin-delete {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.admin-edit {
+    background: rgba(10, 132, 255, 0.12);
+    color: var(--ios-blue);
+}
+
+.admin-delete {
+    background: rgba(255, 69, 58, 0.12);
+    color: var(--ios-red);
+}
+
+.admin-edit:active,
+.admin-delete:active {
+    transform: scale(0.94);
+}
+
+.admin-empty {
+    padding: 22px 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--text-muted);
+}
+
+@media (max-width: 420px) {
+    .admin-grid-2 {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+@keyframes adminFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes adminPanelIn {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-overlay.active,
+    .admin-panel {
+        animation: none;
+    }
+}
+
+/* ============================================================
+   管理後台：分頁（活動管理 / 課表調整）
+   ============================================================ */
+
+.admin-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    margin: 12px 18px 0;
+    border-radius: 14px;
+    background: rgba(128, 128, 128, 0.12);
+}
+
+.admin-tab {
+    min-height: 38px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-family);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.admin-tab.is-on {
+    background: var(--lg-card-bg);
+    color: var(--text-main);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.admin-pane {
+    display: none;
+}
+
+.admin-pane.is-on {
+    display: block;
+    animation: adminFadeIn 0.22s ease;
+}
+
+/* ============================================================
+   回饋管理
+   ============================================================ */
+
+.admin-feedback-toolbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.admin-feedback-toolbar__text {
+    min-width: 0;
+}
+
+.admin-feedback-heading {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--text-main);
+}
+
+.admin-feedback-note {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.admin-feedback-refresh {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--lg-card-border);
+    border-radius: 12px;
+    background: rgba(128, 128, 128, 0.1);
+    color: var(--text-main);
+    font-family: var(--font-family);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.admin-feedback-refresh:active {
+    transform: scale(0.97);
+}
+
+.admin-feedback-form {
+    margin-bottom: 14px;
+}
+
+.admin-feedback-form[hidden] {
+    display: none;
+}
+
+.admin-feedback-target {
+    margin: -4px 0 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.admin-feedback-textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.admin-feedback-count {
+    display: block;
+    margin-top: 5px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--text-muted);
+}
+
+.admin-feedback-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-feedback-item {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--lg-card-border);
+    border-radius: 16px;
+    background: var(--lg-card-bg);
+}
+
+.admin-feedback-item.is-selected {
+    border-color: rgba(10, 132, 255, 0.48);
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.12);
+}
+
+.admin-feedback-item__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-feedback-type,
+.admin-feedback-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.admin-feedback-type {
+    gap: 5px;
+}
+
+.admin-feedback-type.type-bug {
+    background: rgba(255, 69, 58, 0.12);
+    color: var(--ios-red);
+}
+
+.admin-feedback-type.type-feature {
+    background: rgba(10, 132, 255, 0.12);
+    color: var(--ios-blue);
+}
+
+.admin-feedback-type.type-other {
+    background: rgba(128, 128, 128, 0.12);
+    color: var(--text-muted);
+}
+
+.admin-feedback-status {
+    white-space: nowrap;
+}
+
+.admin-feedback-status.status-open {
+    background: rgba(255, 159, 10, 0.14);
+    color: #ff9f0a;
+}
+
+.admin-feedback-status.status-in_progress {
+    background: rgba(10, 132, 255, 0.14);
+    color: var(--ios-blue);
+}
+
+.admin-feedback-status.status-fixed {
+    background: rgba(48, 209, 88, 0.14);
+    color: var(--ios-green);
+}
+
+.admin-feedback-status.status-closed {
+    background: rgba(128, 128, 128, 0.14);
+    color: var(--text-muted);
+}
+
+.admin-feedback-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin-top: 9px;
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text-muted);
+}
+
+.admin-feedback-email,
+.admin-feedback-date {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.admin-feedback-content {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.admin-feedback-reply {
+    margin-top: 12px;
+    padding: 11px 12px;
+    border: 1px solid rgba(10, 132, 255, 0.18);
+    border-radius: 12px;
+    background: rgba(10, 132, 255, 0.08);
+}
+
+.admin-feedback-reply__label {
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ios-blue);
+}
+
+.admin-feedback-reply__text {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.admin-feedback-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.admin-feedback-reply-btn {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #4f7cff, #735cff);
+    color: #fff;
+    font-family: var(--font-family);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.admin-feedback-reply-btn:active {
+    transform: scale(0.97);
+}
+
+@media (max-width: 420px) {
+    .admin-tabs {
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+
+    .admin-tab {
+        font-size: 12.5px;
+    }
+
+    .admin-feedback-toolbar {
+        flex-direction: column;
+    }
+
+    .admin-feedback-refresh {
+        width: 100%;
+    }
+}
+
+/* ============================================================
+   課表調整：班級課表網格編輯器
+   ============================================================ */
+
+.admin-tt-hint {
+    margin: 4px 2px 10px;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+/* 手機：格子保持可讀寬度，超出就橫向滑動（隱藏滾動條） */
+.admin-tt-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+
+.admin-tt-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.admin-tt-grid {
+    display: grid;
+    grid-template-columns: 62px repeat(6, minmax(92px, 1fr));
+    gap: 5px;
+    min-width: 620px;
+}
+
+.admin-tt-head {
+    padding: 7px 4px;
+    border-radius: 9px;
+    background-color: var(--card-purple);
+    color: var(--text-dark);
+    font-size: 11.5px;
+    font-weight: 850;
+    text-align: center;
+}
+
+.admin-tt-period {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 2px;
+    border-radius: 9px;
+    background-color: var(--btn-bg);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.admin-tt-period__t {
+    font-size: 8.5px;
+    font-weight: 700;
+    opacity: 0.85;
+}
+
+.admin-tt-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: 5px 4px;
+    border: 1px solid var(--lg-card-border);
+    border-radius: 10px;
+    background: var(--lg-card-bg);
+    color: var(--text-main);
+    font-family: var(--font-family);
+    text-align: center;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.admin-tt-cell:active {
+    transform: scale(0.97);
+}
+
+.admin-tt-cell.is-empty {
+    border-style: dashed;
+    color: var(--text-muted);
+}
+
+.admin-tt-subject {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.15;
+    word-break: break-word;
+}
+
+.admin-tt-teacher {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.admin-tt-empty {
+    font-size: 15px;
+    opacity: 0.55;
+}
+
+/* ============================================================
+   單格編輯：小輸入框
+   ============================================================ */
+
+.admin-cell-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.admin-cell-overlay.active {
+    display: flex;
+    animation: adminFadeIn 0.2s ease;
+}
+
+.admin-cell-box {
+    width: 100%;
+    max-width: 380px;
+    max-height: calc(100dvh - 60px);
+    overflow-y: auto;
+    padding: 18px;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(24, 27, 36, 0.98);
+    color: var(--text-main);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="light"] .admin-cell-box {
+    background: rgba(250, 250, 252, 0.98);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+.admin-cell-title {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 850;
+}
+
+.admin-cell-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.admin-cell-save,
+.admin-cell-cancel,
+.admin-cell-clear {
+    min-height: 44px;
+    border: 0;
+    border-radius: 14px;
+    font-family: var(--font-family);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.admin-cell-save {
+    flex: 1 1 auto;
+    background: linear-gradient(135deg, #4f7cff, #735cff);
+    color: #fff;
+}
+
+.admin-cell-cancel {
+    flex: 1 1 auto;
+    background: rgba(128, 128, 128, 0.14);
+    color: var(--text-muted);
+}
+
+.admin-cell-clear {
+    flex: 0 0 auto;
+    padding: 0 14px;
+    background: rgba(255, 69, 58, 0.12);
+    color: var(--ios-red);
+}

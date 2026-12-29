@@ -1,0 +1,60 @@
+# ============================================================
+# PCMSTimetable API · Cloudflare Workers + D1
+# 這個檔放在 worker/ 資料夾，所有 wrangler 指令都在 worker/ 內執行。
+# ============================================================
+
+name = "pcmstimetable-api"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+# 若要自訂網域（例：api.pcmstimetable.com），在 Cloudflare Dashboard
+# → Workers & Pages → pcmstimetable-api → Settings → Domains & Routes 加入。
+
+[vars]
+# 前端來源白名單，逗號分隔，結尾不要有斜線。
+# 正式上線後務必只保留自己的網域，不要用 "*"。
+# 注意：本機開發（localhost / 127.0.0.1，任何埠）由 src/index.js 的
+# isLocalDevOrigin() 自動放行，不需要寫在這裡；寫死埠號反而容易漏（例如
+# python -m http.server 8000），一漏就整站 API 被 CORS 擋掉。
+ALLOWED_ORIGINS = "https://pcmstimetable.com,https://www.pcmstimetable.com"
+
+# 管理員回饋收件信箱（逗號分隔，程式由 env.ADMIN_EMAILS 讀取）
+# 請改成你自己的管理員信箱；不要把正式管理員名單提交到公開 repo。
+ADMIN_EMAILS = "admin1@example.com,admin2@example.com"
+
+# Resend 寄件者（寄件網域必須先在 Resend 完成 SPF / DKIM 驗證）
+RESEND_FROM = "no-reply@pcmstimetable.com"
+
+# JWT 有效期（秒）。604800 = 7 日
+JWT_TTL_SECONDS = "604800"
+
+# ------------------------------------------------------------
+# D1 綁定
+#   binding      = Worker 程式碼內 env.DB 的名稱
+#   database_name= 你剛建立的 D1 名稱
+#   database_id  = 必填！用 `npx wrangler d1 list` 取得，
+#                  或在 Dashboard → D1 → pcmstimetable 頁面上看到
+# ------------------------------------------------------------
+[[d1_databases]]
+binding = "DB"
+database_name = "pcmstimetable"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# ------------------------------------------------------------
+# 機密（不要寫在這個檔內，也不要提交到 Git）
+#   npx wrangler secret put JWT_SECRET
+#   npx wrangler secret put RESEND_API_KEY
+# 本機測試用 worker/.dev.vars（已在 .gitignore 排除）：
+#   JWT_SECRET="any-long-random-string"
+#   RESEND_API_KEY="re_xxxxxxxxx"
+#   ADMIN_EMAILS="admin1@example.com,admin2@example.com"
+#   RESEND_FROM="no-reply@pcmstimetable.com"
+# ------------------------------------------------------------
+
+[observability]
+enabled = true
+
+[[kv_namespaces]]
+# 儲存註冊驗證碼：key = code:<email>，TTL = 300 秒
+binding = "TIMETABLE_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

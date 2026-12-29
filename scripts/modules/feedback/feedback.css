@@ -1,0 +1,217 @@
+/* ============================================================
+   回饋 / 聯絡 Modal
+   ============================================================ */
+
+.feedback-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.58);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.feedback-overlay.active {
+    display: flex;
+    animation: feedbackFadeIn 0.22s ease;
+}
+
+.feedback-panel {
+    width: 100%;
+    max-width: 520px;
+    max-height: min(780px, calc(100dvh - 40px));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(24, 27, 36, 0.97);
+    color: var(--text-main);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(34px) saturate(160%);
+    backdrop-filter: blur(34px) saturate(160%);
+    animation: feedbackPanelIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme="light"] .feedback-panel {
+    background: rgba(250, 250, 252, 0.98);
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.2);
+}
+
+.feedback-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 16px;
+    border-bottom: 0.5px solid var(--lg-line);
+    background: var(--lg-nav-bg);
+}
+
+.feedback-title {
+    font-size: 15px;
+    font-weight: 850;
+}
+
+.feedback-scroll {
+    overflow-y: auto;
+    padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.feedback-desc {
+    margin-bottom: 16px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.6;
+}
+
+.feedback-alert {
+    display: none;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.feedback-alert.is-on {
+    display: block;
+}
+
+.feedback-alert.is-error {
+    background: rgba(255, 69, 58, 0.14);
+    color: var(--ios-red);
+}
+
+.feedback-alert.is-ok {
+    background: rgba(48, 209, 88, 0.14);
+    color: var(--ios-green);
+}
+
+.feedback-form {
+    padding: 16px;
+    border-radius: 20px;
+    border: 1px solid var(--lg-card-border);
+    background: var(--lg-card-bg);
+}
+
+.feedback-field {
+    display: block;
+    margin-bottom: 15px;
+}
+
+.feedback-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.feedback-input,
+.feedback-select,
+.feedback-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(128, 128, 128, 0.18);
+    background: rgba(128, 128, 128, 0.08);
+    color: var(--text-main);
+    font-family: var(--font-family);
+    font-size: 15px;
+    font-weight: 650;
+    outline: none;
+}
+
+.feedback-input,
+.feedback-select {
+    min-height: 48px;
+}
+
+.feedback-textarea {
+    min-height: 132px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.feedback-input:focus,
+.feedback-select:focus,
+.feedback-textarea:focus {
+    border-color: var(--ios-blue);
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.15);
+}
+
+:root[data-theme="light"] .feedback-select option {
+    color: #111;
+}
+
+.feedback-count {
+    display: block;
+    margin-top: 6px;
+    text-align: right;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.feedback-submit {
+    width: 100%;
+    min-height: 50px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #4f7cff, #735cff);
+    color: #fff;
+    font-family: var(--font-family);
+    font-size: 15px;
+    font-weight: 850;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(79, 124, 255, 0.3);
+}
+
+.feedback-submit:active {
+    transform: scale(0.98);
+}
+
+.feedback-submit:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+@keyframes feedbackFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes feedbackPanelIn {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 500px) {
+    .feedback-overlay {
+        padding: 0;
+    }
+
+    .feedback-panel {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        border-radius: 0;
+        border: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feedback-overlay.active,
+    .feedback-panel {
+        animation: none;
+    }
+}

@@ -1,0 +1,12 @@
+# 禁止靜態部署對外提供後端原始碼、本機狀態、IDE 設定與說明文件。
+# Cloudflare Pages 的 _redirects 只接受 200 / 301 / 302 / 303 / 307 / 308。
+/worker / 301
+/worker/* / 301
+/.idea / 301
+/.idea/* / 301
+/.git / 301
+/.git/* / 301
+/README.md / 301
+/.env / 301
+/.env.* / 301
+/.dev.vars / 301

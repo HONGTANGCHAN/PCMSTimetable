@@ -1,0 +1,261 @@
+.schedule-header {
+    background-color: var(--card-purple);
+    border-radius: 20px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 12px;
+    box-shadow: var(--card-shadow);
+    border: var(--card-border);
+    transition: background-color 0.3s ease;
+}
+
+.schedule-header .title {
+    font-size: 24px;
+    font-weight: 900;
+    margin-bottom: 3px;
+    color: var(--text-dark);
+}
+
+.schedule-header .date {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* 目前課表所屬班級：訪客未揀班級時標明「訪客預設」，
+   令預設顯示嘅班級一眼睇得出，唔會誤以為係自己嘅課表。 */
+.schedule-class-chip {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: var(--btn-bg);
+    border: var(--card-border);
+    color: var(--text-dark);
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.schedule-class-chip[hidden] {
+    display: none;
+}
+
+/* ================= 課表日期選擇列（今天 / 明天） =================
+   顏色一律跟主題「成對」變數走，深淺色主題都自動成立：
+   --btn-bg（chip 底）↔ --text-dark（chip 文字）
+   選中狀態把兩者反轉，形成明顯對比，一眼睇出目前係今天定明天。
+
+   ⚠ 尺寸穩定性（修正「撳今天 / 明天會上下跳動」）：
+     兩粒 chip 由「未選中」變「選中」時，佔用嘅垂直空間必須一模一樣，
+     否則每次切換都會觸發重排（reflow），睇落就係成個按鈕區／上面張卡跳一下。
+     做法：
+       · 固定高度：height ＋ min-height 都寫死 29px
+         （＝ 13px 行高 ＋ 7px×2 內邊距 ＋ 1px×2 邊框）
+       · 明寫 box-sizing: border-box（唔靠全域 * 選擇器）
+       · 兩種狀態都用同一條 1px 邊框（--card-border）：
+         唔會「選中先加邊框」，所以邊框永遠唔會撐大個盒
+       · font-size / line-height / padding / margin 一律唔隨狀態改變
+       · transition 只列 background-color / color / border-color
+         ⚠ 絕對唔可以包含 transform —— 之前 .schedule-chip:active 嘅
+           scale(0.95) 會令按鈕一撳就縮細再彈返，就係「跳一下」嘅來源。 */
+.schedule-datebar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    box-sizing: border-box;
+    /* 固定高度列：兩粒 chip 都係 29px，呢度再寫死一次，
+       確保（未來就算加減 chip）按鈕列嘅高度都唔會變，唔會扯動上面張卡。 */
+    min-height: 29px;
+}
+
+.schedule-chip {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    height: 29px;
+    min-height: 29px;
+    padding: 7px 16px;
+    border: var(--card-border);
+    border-radius: 999px;
+    background-color: var(--btn-bg);
+    color: var(--text-dark);
+    font-family: var(--font-family);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.schedule-chip.is-on {
+    background-color: var(--text-dark);
+    color: var(--card-purple);
+}
+
+/* 「選擇日期」chip（.schedule-datepick / __icon / __label / __arrow / __input）
+   連同其透明 <input type="date"> 已徹底移除：佢喺多數瀏覽器都開唔到系統日曆，
+   形同假按鈕。日期切換現時只由上面 .schedule-chip（今天 / 明天）負責。 */
+
+.schedule-list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    align-content: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+    /* 課節數下限：唔夠課堂嘅日子（例如週六 5 節、假期前 0 節）
+       唔會將成頁縮到塌陷。真正嘅「最高一日」高度由 main.js 量度後
+       用 inline min-height 鎖住（見 lockScheduleListHeight()），
+       呢個只係 CSS 下限，避免一開始量到 0 之前嘅瞬間塌陷。 */
+    min-height: 300px;
+    box-sizing: border-box;
+}
+
+.schedule-list .class-card {
+    align-self: stretch;
+    flex: 0 0 auto;
+    height: 100%;
+    transform: none !important;
+    animation: none !important;
+    transition: background-color 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+/* ================= 課堂詳情卡（點「今天 / 明天」嘅課堂卡彈出） =================
+   結構：第X節（小字）＋ 科目（大字）／ 老師（副標題）／ 時間 ／
+        屬性列表（科目、老師、時間、備註）。沿用 .info-modal-* 外殼（深色圓角）。 */
+.cell-detail {
+    display: flex;
+    flex-direction: column;
+}
+
+.cell-detail-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.cell-detail-period {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.cell-detail-subject {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--text-main);
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.cell-detail-teacher {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.cell-detail-time {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 屬性列表：左右對齊（label 左、value 右），每行一個圓角卡 */
+.cell-detail-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-top: 14px;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: var(--divider-color);
+}
+
+.cell-detail-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    background-color: var(--card-purple);
+}
+
+.cell-detail-row__label {
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.cell-detail-row__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text-dark);
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* ================= 假期提示卡（是日為假期時取代整個課表清單） =================
+   ⚠ 觸發條件：所選日期命中 holidays 清單（見 main.js getHolidaysOnDate()）。
+     呢個時候 .schedule-list 內一張課堂卡都唔會 render，倒數頁
+     #status-container 亦同樣收埋，所以呢張卡就係課表頁嘅全部內容。
+   用詞：課表頁一律「是日」，嚴禁「今日 / 今天」。 */
+.schedule-holiday {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    background-color: var(--card-purple);
+    border: var(--card-border);
+    box-shadow: var(--card-shadow);
+    border-radius: 20px;
+    padding: 48px 24px;
+    animation: cardFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.schedule-holiday .holiday-icon {
+    font-size: 44px;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.schedule-holiday .holiday-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--text-dark);
+    line-height: 1.25;
+}
+
+.schedule-holiday .holiday-subtitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+/* 假期名稱 + 日期範圍：膠囊標籤，一眼睇到「放邊個假」 */
+.schedule-holiday .holiday-meta {
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: var(--now-red);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}

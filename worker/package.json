@@ -1,0 +1,19 @@
+{
+  "name": "pcmstimetable-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PCMSTimetable Cloudflare Worker API (D1 + JWT + PBKDF2)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/smoke.mjs && node test/security-config.mjs && node test/frontend-integration.mjs && node test/weather-signal.mjs",
+    "icons": "node test/make-icons.mjs",
+    "dev:local-api": "node test/dev-server.mjs",
+    "db:local": "wrangler d1 execute pcmstimetable --local --file=./schema.sql",
+    "db:remote": "wrangler d1 execute pcmstimetable --remote --file=./schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

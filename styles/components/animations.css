@@ -1,0 +1,26 @@
+.page.active {
+    animation: pageFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes pageFadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.status-card, .holiday-card {
+    animation: cardFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* 課表清單：只有第一次顯示嗰次先播入場動畫。
+   ⚠ renderSchedule() 每次撳「今天 / 明天」都會重寫 .schedule-list 嘅 innerHTML，
+     若果每次都重播 cardFadeIn，所有卡片會即時向下 15px 再滑返上嚟，
+     睇落就係「撳一下，成個課表跳一下」。加上 .is-static 之後就唔會再重播。 */
+.schedule-list.is-static .class-card,
+.schedule-list.is-static .schedule-holiday {
+    animation: none;
+}
+
+@keyframes cardFadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}

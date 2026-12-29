@@ -1,0 +1,128 @@
+.holidays-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 20px;
+}
+
+.holidays-header {
+    display: none;
+}
+
+.holiday-card {
+    background-color: var(--card-purple);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.3s ease, background-color 0.3s ease;
+    box-shadow: var(--card-shadow);
+    border: var(--card-border);
+}
+
+.holiday-card:active {
+    transform: scale(0.98);
+}
+
+.holiday-card.next-holiday {
+    box-shadow: 0 0 0 3px var(--now-red), var(--card-shadow);
+}
+
+.holiday-emoji {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)),
+        rgba(255, 255, 255, 0.06);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 5px 14px rgba(0, 0, 0, 0.14);
+    font-size: 20px;
+    line-height: 1;
+    text-align: center;
+}
+
+.holiday-emoji .app-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+:root[data-theme="light"] .holiday-emoji {
+    border-color: rgba(60, 60, 67, 0.1);
+    background:
+        linear-gradient(145deg, #ffffff, rgba(242, 242, 247, 0.92)),
+        rgba(255, 255, 255, 0.8);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 4px 12px rgba(60, 60, 67, 0.1);
+}
+
+.holiday-info {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.holiday-name {
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--text-dark);
+    margin-bottom: 2px;
+    line-height: 1.2;
+}
+
+.holiday-date {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 1px;
+}
+
+.holiday-note {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.holiday-countdown {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--now-red);
+    color: white;
+    border-radius: 12px;
+    padding: 8px 12px;
+    min-width: 58px;
+    flex-shrink: 0;
+}
+
+.countdown-number {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.countdown-label {
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 3px;
+    opacity: 0.9;
+}
+
+.holiday-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 600;
+}
