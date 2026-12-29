@@ -1104,7 +1104,7 @@ function profileRerenderDetail() {
 }
 
 function profileAppVersion() {
-    return (typeof APP_VERSION !== 'undefined' && APP_VERSION) ? String(APP_VERSION) : 'Beta 1.0.0';
+    return (typeof APP_VERSION !== 'undefined' && APP_VERSION) ? String(APP_VERSION) : '1.0.0';
 }
 
 function profileRenderVersion() {

@@ -2,7 +2,7 @@
 // Service Worker（靜態資源快取；資料來源為內建示範資料或 Cloudflare Workers API）
 // ============================================================
 
-const CACHE_NAME = 'timetable-demo-v5.90.4';
+const CACHE_NAME = 'timetable-demo-v5.90.5';
 
 const PRECACHE = [
     './',

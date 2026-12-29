@@ -1094,9 +1094,9 @@ try {
     check('預設啟動頁偏好可保存',
         aboutApp.sandbox.localStorage.getItem('ptt_default_tab') === 'countdown' &&
         aboutApp.sandbox.defaultTabPageId() === 'page-realtime');
-    check('App 版本統一為 Beta 1.0.0',
-        aboutApp.sandbox.profileAppVersion() === 'Beta 1.0.0' &&
-        aboutHtml.includes('版本 Beta 1.0.0'),
+    check('App 版本統一為 1.0.0',
+        aboutApp.sandbox.profileAppVersion() === '1.0.0' &&
+        aboutHtml.includes('版本 1.0.0'),
         aboutApp.sandbox.profileAppVersion());
     const legalHtml = aboutApp.sandbox.profileDetailLegalHtml();
     check('法律與隱私頁包含四個 Tab',
