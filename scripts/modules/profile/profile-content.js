@@ -24,7 +24,7 @@ const PROFILE_DEVELOPER_MEMBERS = [
         verified: true,
         avatar: 'assets/images/book-logo.svg',
         socials: [
-            { icon: 'github', label: 'GitHub', url: 'https://github.com/RayCheungCheung' }
+            { icon: 'github', label: 'GitHub', url: 'https://github.com/RayCheung0512' }
         ]
     },
     {

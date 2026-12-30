@@ -1114,7 +1114,7 @@ try {
         legalHtml);
     check('法律與隱私已移除舊獨立頁面',
         vm.runInContext("Object.keys(PROFILE_DETAIL_PAGES).filter(key => key.indexOf('doc-') === 0).length", aboutApp.sandbox) === 0 &&
-        !legalHtml.includes('RayCheungCheung'),
+        !legalHtml.includes('RayCheung0512'),
         legalHtml);
     const faqHtml = aboutApp.sandbox.profileDetailFaqHtml();
     check('常見問題包含搜尋框與無結果提示',
